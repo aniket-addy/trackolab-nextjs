@@ -162,25 +162,25 @@ export function ResourceManager({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">{title}</h1>
-          {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+          <h2 className="text-xl font-extrabold text-white">{title}</h2>
+          {subtitle && <p className="mt-1 text-xs text-slate-400">{subtitle}</p>}
         </div>
         <div className="flex items-center gap-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search..."
-              className="rounded-xl border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm focus:border-orange-500 focus:outline-none"
+              className="rounded-xl border border-[#2A2D3A] bg-[#0B0C10] pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:border-orange-500 focus:outline-none"
             />
           </div>
           {!readOnly && (
             <button
               type="button"
               onClick={openCreate}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-orange-600"
+              className="inline-flex items-center gap-1.5 rounded-full bg-orange-500 px-5 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-orange-500/20 hover:bg-orange-400 cursor-pointer"
             >
               <Plus className="h-4 w-4" /> Add New
             </button>
@@ -188,10 +188,10 @@ export function ResourceManager({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-2xl border border-[#22242E] bg-[#101116]">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <thead className="border-b border-[#22242E] bg-[#0B0C10] text-[10px] font-bold uppercase tracking-wider text-slate-400">
               <tr>
                 {columns.map((col) => (
                   <th key={col.key} className="px-5 py-3.5">
@@ -201,24 +201,24 @@ export function ResourceManager({
                 {!readOnly && <th className="px-5 py-3.5 text-right">Actions</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#1F212B]">
               {loading ? (
                 <tr>
-                  <td colSpan={columns.length + 1} className="px-5 py-10 text-center text-slate-400">
+                  <td colSpan={columns.length + 1} className="px-5 py-10 text-center text-xs text-slate-500">
                     Loading records...
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={columns.length + 1} className="px-5 py-10 text-center text-slate-400">
+                  <td colSpan={columns.length + 1} className="px-5 py-10 text-center text-xs text-slate-500">
                     No records found. Click &ldquo;Add New&rdquo; to create your first entry.
                   </td>
                 </tr>
               ) : (
                 items.map((item) => (
-                  <tr key={item._id} className="hover:bg-slate-50/70">
+                  <tr key={item._id} className="hover:bg-white/[0.02]">
                     {columns.map((col) => (
-                      <td key={col.key} className="px-5 py-3.5 text-slate-700">
+                      <td key={col.key} className="px-5 py-3.5 text-xs text-slate-200">
                         {col.render ? col.render(item) : String(getNested(item, col.key) ?? "—")}
                       </td>
                     ))}
@@ -227,14 +227,14 @@ export function ResourceManager({
                         <button
                           type="button"
                           onClick={() => openEdit(item)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-orange-600 mr-2"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#2A2D3A] bg-[#0B0C10] px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-orange-500/60 hover:text-orange-400 mr-2 cursor-pointer"
                         >
                           <Pencil className="h-3.5 w-3.5" /> Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(item)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-xs font-semibold text-red-400 hover:bg-red-500/20 cursor-pointer"
                         >
                           <Trash2 className="h-3.5 w-3.5" /> Delete
                         </button>
@@ -250,16 +250,16 @@ export function ResourceManager({
 
       {/* Create / Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl flex flex-col">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-              <h2 className="text-lg font-extrabold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-3xl border border-[#262834] bg-[#101116] shadow-2xl flex flex-col">
+            <div className="flex items-center justify-between border-b border-[#22242E] px-6 py-4">
+              <h2 className="text-base font-extrabold text-white">
                 {editing ? `Edit ${title}` : `New ${title}`}
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -267,8 +267,8 @@ export function ResourceManager({
             <form onSubmit={handleSave} className="overflow-y-auto p-6 space-y-4 flex-1">
               {fields.map((f) => (
                 <div key={f.name}>
-                  <label className="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">
-                    {f.label} {f.required && <span className="text-red-500">*</span>}
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                    {f.label} {f.required && <span className="text-red-400">*</span>}
                   </label>
                   {f.type === "textarea" || f.type === "json" ? (
                     <textarea
@@ -277,7 +277,7 @@ export function ResourceManager({
                       value={formData[f.name] ?? ""}
                       onChange={(e) => setFormData({ ...formData, [f.name]: e.target.value })}
                       placeholder={f.placeholder}
-                      className={`w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-orange-500 focus:outline-none ${
+                      className={`w-full rounded-xl border border-[#2A2D3A] bg-[#0B0C10] px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none ${
                         f.type === "json" ? "font-mono text-xs" : ""
                       }`}
                     />
@@ -285,7 +285,7 @@ export function ResourceManager({
                     <select
                       value={formData[f.name] ?? ""}
                       onChange={(e) => setFormData({ ...formData, [f.name]: e.target.value })}
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-orange-500 focus:outline-none"
+                      className="w-full rounded-xl border border-[#2A2D3A] bg-[#0B0C10] px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
                     >
                       {(f.options || []).map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -294,12 +294,12 @@ export function ResourceManager({
                       ))}
                     </select>
                   ) : f.type === "checkbox" ? (
-                    <label className="inline-flex items-center gap-2 text-sm text-slate-700">
+                    <label className="inline-flex items-center gap-2 text-xs text-slate-300">
                       <input
                         type="checkbox"
                         checked={Boolean(formData[f.name])}
                         onChange={(e) => setFormData({ ...formData, [f.name]: e.target.checked })}
-                        className="h-4 w-4 rounded border-slate-300 text-orange-500 focus:ring-orange-500"
+                        className="h-4 w-4 rounded accent-orange-500"
                       />
                       Enabled / Active
                     </label>
@@ -309,13 +309,13 @@ export function ResourceManager({
                         type="color"
                         value={formData[f.name] || "#F97316"}
                         onChange={(e) => setFormData({ ...formData, [f.name]: e.target.value })}
-                        className="h-10 w-14 rounded-lg border border-slate-300 cursor-pointer"
+                        className="h-10 w-14 rounded-lg border border-[#2A2D3A] bg-[#0B0C10] cursor-pointer"
                       />
                       <input
                         type="text"
                         value={formData[f.name] ?? ""}
                         onChange={(e) => setFormData({ ...formData, [f.name]: e.target.value })}
-                        className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+                        className="flex-1 rounded-xl border border-[#2A2D3A] bg-[#0B0C10] px-3.5 py-2 text-sm text-white"
                       />
                     </div>
                   ) : (
@@ -333,23 +333,23 @@ export function ResourceManager({
                         setFormData(next);
                       }}
                       placeholder={f.placeholder}
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-orange-500 focus:outline-none"
+                      className="w-full rounded-xl border border-[#2A2D3A] bg-[#0B0C10] px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
                     />
                   )}
                 </div>
               ))}
-              <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+              <div className="flex items-center justify-end gap-3 border-t border-[#22242E] pt-4">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  className="rounded-xl border border-[#2A2D3A] px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-white/5"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-5 py-2 text-sm font-bold text-white hover:bg-orange-600 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-orange-500 px-6 py-2 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-orange-400 disabled:opacity-60"
                 >
                   <Save className="h-4 w-4" />
                   {saving ? "Saving..." : "Save Changes"}

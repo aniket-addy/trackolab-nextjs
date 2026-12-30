@@ -3,6 +3,7 @@ import { connectDB } from "@/server/db/connect";
 import { PageSection } from "@/server/db/models";
 import { requireAuth } from "@/server/auth/permissions";
 import { logActivity } from "@/server/services/audit";
+import { invalidatePublicCache } from "@/server/queries/publicData";
 
 export async function GET(
   _req: Request,
@@ -50,6 +51,7 @@ export async function PUT(
 
     await PageSection.deleteMany({ pageId: id, _id: { $nin: keptIds } });
     const saved = await PageSection.find({ pageId: id }).sort({ order: 1 }).lean();
+    invalidatePublicCache();
 
     await logActivity({
       session: auth.session,

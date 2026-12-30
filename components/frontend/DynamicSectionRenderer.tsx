@@ -62,6 +62,16 @@ const ICON_TINTS = [
   "bg-slate-100 text-slate-800",
 ];
 
+const SERVICE_CARD_THEMES: Record<string, { bg: string; isDark: boolean; tag: string; btn: string }> = {
+  default: { bg: "bg-white border-slate-200/80", isDark: false, tag: "bg-orange-50 text-orange-600", btn: "text-slate-900 hover:text-orange-600" },
+  ocean: { bg: "bg-gradient-to-br from-sky-600 to-blue-800 border-blue-500/40", isDark: true, tag: "bg-white/15 text-sky-100", btn: "bg-white/15 text-white hover:bg-white/25" },
+  berry: { bg: "bg-gradient-to-br from-fuchsia-600 to-purple-800 border-fuchsia-400/40", isDark: true, tag: "bg-white/15 text-fuchsia-100", btn: "bg-white/15 text-white hover:bg-white/25" },
+  amber: { bg: "bg-gradient-to-br from-amber-500 to-orange-600 border-orange-400/40", isDark: true, tag: "bg-white/20 text-white", btn: "bg-white/15 text-white hover:bg-white/25" },
+  teal: { bg: "bg-gradient-to-br from-teal-600 to-emerald-800 border-teal-400/40", isDark: true, tag: "bg-white/15 text-teal-100", btn: "bg-white/15 text-white hover:bg-white/25" },
+  midnight: { bg: "bg-gradient-to-br from-slate-900 to-slate-950 border-slate-700", isDark: true, tag: "bg-orange-500/20 text-orange-300", btn: "bg-white/10 text-white hover:bg-orange-500" },
+  warm: { bg: "bg-gradient-to-br from-orange-50 to-amber-50 border-orange-200", isDark: false, tag: "bg-orange-500/15 text-orange-700", btn: "text-orange-600 hover:text-orange-700" },
+};
+
 function DynIcon({ name, className = "h-5 w-5" }: { name?: string; className?: string }) {
   const Icon = (name && ICON_MAP[name]) || Layers;
   return <Icon className={className} />;
@@ -93,11 +103,23 @@ export function DynamicSectionRenderer({
         .map((section) => (
           <React.Fragment key={section._id || section.type}>
             <SingleSection section={section} context={context} />
-            {section.type === "intro" && <TrustedCustomers />}
+            {section.type === "intro" && (
+              <TrustedCustomers
+                title={section.metadata?.trustedTitle || "Our Trusted Customers"}
+                customers={section.metadata?.trustedCustomers}
+              />
+            )}
             {section.type === "cta" && (
               <section className="border-b border-slate-100 bg-white py-8 sm:py-10">
                 <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 xl:px-12">
-                  <PricingSection products={context.products || []} />
+                  <PricingSection
+                    products={context.products || []}
+                    title={section.metadata?.pricingTitle || "Simple, Transparent Pricing"}
+                    subtitle={
+                      section.metadata?.pricingSubtitle ||
+                      "Choose your product and switch between monthly or yearly billing."
+                    }
+                  />
                 </div>
               </section>
             )}
@@ -129,7 +151,15 @@ function SingleSection({
   if (section.type === "faq") {
     return (
       <div className={visibilityClass}>
-        <QuoteSection />
+        <QuoteSection
+          title={section.title || "Ready to Scale Your Digital Presence?"}
+          subtitle={
+            section.description ||
+            "Whether you have a question, feedback, or a new project idea, our team is ready to help."
+          }
+          office={section.metadata?.office || "Bengaluru, Karnataka, India"}
+          email={section.metadata?.email || "hello@trackolab.com"}
+        />
       </div>
     );
   }
@@ -153,13 +183,6 @@ function SingleSection({
         {/* INTRO — About Trackolab split layout with equal-height image */}
         {section.type === "intro" && (() => {
           const cards = [...(section.cards || [])];
-          if (cards.length === 3) {
-            cards.push({
-              title: "Business Automation",
-              description: "Connect leads, approvals, and alerts to remove manual bottlenecks.",
-              icon: "Workflow",
-            });
-          }
           return (
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10">
               <div className="lg:col-span-6 flex">
@@ -204,7 +227,7 @@ function SingleSection({
 
                 <div className="mt-6">
                   <Link
-                    href="/about"
+                    href="/blog/about-trackolab"
                     className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600"
                   >
                     Learn More About Us <ArrowRight className="h-4 w-4" />
@@ -215,38 +238,86 @@ function SingleSection({
           );
         })()}
 
-        {/* SERVICES — Clean 3x2 / 3x3 Nexus Feature Grid */}
-        {section.type === "services" && (
-          <>
-            <div className="mx-auto max-w-2xl text-center">
-              <h2 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
-                {section.title || "Everything You Need to Build & Grow"}
-              </h2>
-            </div>
-            <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {(context.services || []).slice(0, 6).map((svc, i) => (
-                <Link
-                  key={svc._id || svc.slug}
-                  href={`/services/${svc.slug}`}
-                  className="group rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs transition hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-md"
-                >
-                  <div
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${ICON_TINTS[i % ICON_TINTS.length]
+        {/* SERVICES — Dynamic Cards with Theme, Tag, Optional Bg Image & Button */}
+        {section.type === "services" && (() => {
+          const prefix = section.metadata?.headingPrefix || "";
+          const highlight = section.metadata?.headingHighlight || "";
+          const svcList = context.services || [];
+          return (
+            <>
+              <div className="mx-auto max-w-2xl text-center">
+                <h2 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+                  {prefix || highlight ? (
+                    <>
+                      {prefix}{" "}
+                      <span className="text-orange-500">{highlight}</span>
+                    </>
+                  ) : (
+                    section.title || "Everything You Need to Build & Grow"
+                  )}
+                </h2>
+              </div>
+              <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {svcList.map((svc, i) => {
+                  const t = SERVICE_CARD_THEMES[svc.theme || "default"] || SERVICE_CARD_THEMES.default;
+                  const hasBgImg = !!svc.image;
+                  const isDark = hasBgImg || t.isDark;
+                  return (
+                    <Link
+                      key={svc._id || svc.slug}
+                      href={svc.ctaHref || `/services/${svc.slug}`}
+                      className={`group relative overflow-hidden rounded-2xl border p-6 shadow-2xs transition hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between min-h-[210px] ${
+                        hasBgImg ? "border-slate-800/40 bg-slate-900" : t.bg
                       }`}
-                  >
-                    <DynIcon name={svc.icon} />
-                  </div>
-                  <h3 className="mt-4 text-base font-bold text-slate-950 group-hover:text-orange-600 transition">
-                    {svc.name}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600 line-clamp-2">
-                    {svc.shortDescription}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </>
-        )}
+                    >
+                      {hasBgImg && (
+                        <>
+                          <img
+                            src={svc.image}
+                            alt={svc.name}
+                            className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/65 to-slate-950/45" />
+                        </>
+                      )}
+
+                      <div className="relative z-10">
+                        <h3
+                          className={`text-lg font-bold transition ${
+                            isDark ? "text-white" : "text-slate-950 group-hover:text-orange-600"
+                          }`}
+                        >
+                          {svc.name}
+                        </h3>
+                        <p
+                          className={`mt-2 text-sm leading-relaxed line-clamp-3 ${
+                            isDark ? "text-white/80" : "text-slate-600"
+                          }`}
+                        >
+                          {svc.shortDescription}
+                        </p>
+                      </div>
+
+                      <div className="relative z-10 mt-5">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-lg text-xs font-bold transition ${
+                            hasBgImg
+                              ? "bg-white/15 px-3 py-1.5 text-white backdrop-blur-xs group-hover:bg-orange-500"
+                              : isDark
+                              ? `px-3 py-1.5 ${t.btn}`
+                              : t.btn
+                          }`}
+                        >
+                          {svc.ctaLabel || "Learn More"} <ArrowRight className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </>
+          );
+        })()}
 
         {/* PROCESS — "Get Up and Running in 3 Simple Steps" Nexus Visual Flow */}
         {section.type === "process" && (
@@ -280,10 +351,10 @@ function SingleSection({
           </>
         )}
 
-        {/* PRODUCTS — Two Dedicated Alternating Sections: CRM & HRMS */}
+        {/* PRODUCTS — Alternating Product Showcase Sections (CRM, HRMS & More) */}
         {section.type === "products" && productsList.length > 0 && (
           <div className="space-y-12">
-            {productsList.slice(0, 2).map((prod, idx) => {
+            {productsList.map((prod, idx) => {
               const isCrm = prod.slug?.includes("crm") || idx === 0;
               const reversed = idx % 2 === 1;
 
@@ -429,7 +500,13 @@ function SingleSection({
                         Book Free Demo <ArrowRight className="h-4 w-4" />
                       </Link>
                       <Link
-                        href={`/products/${prod.slug}`}
+                        href={
+                          prod.slug?.includes("crm")
+                            ? "/blog/trackolab-crm-guide"
+                            : prod.slug?.includes("hrms")
+                            ? "/blog/trackolab-hrms-guide"
+                            : `/products/${prod.slug}`
+                        }
                         className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-900 transition hover:border-slate-900 hover:bg-slate-50"
                       >
                         Explore {prod.name}
@@ -564,30 +641,34 @@ function SingleSection({
         )}
 
         {/* CTA — Nexus Dark Navy Centered Banner */}
-        {section.type === "cta" && (
-          <div className="mx-auto max-w-3xl text-center py-4">
-            <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              {section.title || "Ready to Transform How Your Team Works?"}
-            </h2>
-            {section.description && (
-              <p className="mt-3 text-sm sm:text-base text-slate-300">{section.description}</p>
-            )}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/contact?type=demo"
-                className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-7 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-orange-600"
-              >
-                Book Your Free Demo <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/contact?type=quote"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-700 px-7 py-3.5 text-sm font-bold text-white transition hover:bg-white/10"
-              >
-                Get a Quote
-              </Link>
+        {section.type === "cta" && (() => {
+          const btn0 = section.buttons?.[0] || { label: "Book Your Free Demo", href: "/contact?type=demo" };
+          const btn1 = section.buttons?.[1] || { label: "Get a Quote", href: "/contact?type=quote" };
+          return (
+            <div className="mx-auto max-w-3xl text-center py-4">
+              <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                {section.title || "Ready to Transform How Your Team Works?"}
+              </h2>
+              {section.description && (
+                <p className="mt-3 text-sm sm:text-base text-slate-300">{section.description}</p>
+              )}
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  href={btn0.href || "/contact?type=demo"}
+                  className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-7 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-orange-600"
+                >
+                  {btn0.label || "Book Your Free Demo"} <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href={btn1.href || "/contact?type=quote"}
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-700 px-7 py-3.5 text-sm font-bold text-white transition hover:bg-white/10"
+                >
+                  {btn1.label || "Get a Quote"}
+                </Link>
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* CUSTOM RICH TEXT */}
         {section.type === "custom_rich_text" && (

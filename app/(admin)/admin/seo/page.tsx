@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Save } from "lucide-react";
+import { Save, ExternalLink } from "lucide-react";
 import { api } from "@/client/api";
 import { ToastContainer, ToastMessage } from "@/components/ui/Toast";
+import { AdminCard, darkInputCls, darkLabelCls } from "@/components/admin/AdminUI";
 
 export default function SeoSettingsPage() {
   const [seo, setSeo] = useState<any>({});
@@ -44,94 +45,129 @@ export default function SeoSettingsPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">SEO & Marketing Integrations</h1>
-        <p className="text-sm text-slate-500">
-          Manage default metadata, robots.txt, GA4, GTM, Google Search Console, and Meta Pixel.
-        </p>
-      </div>
-
-      <form onSubmit={handleSave} className="space-y-6">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
-          <h2 className="text-base font-bold text-slate-900">Default SEO Metadata</h2>
-          <input
-            type="text"
-            placeholder="Default SEO Title"
-            value={seo.defaultTitle || ""}
-            onChange={(e) => setSeo({ ...seo, defaultTitle: e.target.value })}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-          />
-          <textarea
-            rows={3}
-            placeholder="Default Meta Description"
-            value={seo.defaultDescription || ""}
-            onChange={(e) => setSeo({ ...seo, defaultDescription: e.target.value })}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-          />
-          <textarea
-            rows={4}
-            placeholder="Robots.txt rules"
-            value={seo.robotsTxt || ""}
-            onChange={(e) => setSeo({ ...seo, robotsTxt: e.target.value })}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-mono"
-          />
+    <form onSubmit={handleSave} className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-extrabold text-white">SEO & Marketing Tracking</h2>
+          <p className="text-xs text-slate-400">
+            Default metadata, robots.txt, GA4, GTM, Google Search Console, and Meta Pixel.
+          </p>
         </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
-          <h2 className="text-base font-bold text-slate-900">Analytics & Ad Tracking IDs</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <input
-              type="text"
-              placeholder="GA4 Measurement ID (G-XXXXXXXXXX)"
-              value={integrations.ga4MeasurementId || ""}
-              onChange={(e) => setIntegrations({ ...integrations, ga4MeasurementId: e.target.value })}
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="GTM Container ID (GTM-XXXXXXX)"
-              value={integrations.gtmContainerId || ""}
-              onChange={(e) => setIntegrations({ ...integrations, gtmContainerId: e.target.value })}
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Meta Pixel ID"
-              value={integrations.metaPixelId || ""}
-              onChange={(e) => setIntegrations({ ...integrations, metaPixelId: e.target.value })}
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Google Ads ID (AW-XXXXXXXXX)"
-              value={integrations.googleAdsId || ""}
-              onChange={(e) => setIntegrations({ ...integrations, googleAdsId: e.target.value })}
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-          </div>
-          <input
-            type="text"
-            placeholder="Google Search Console Verification Code"
-            value={seo.searchConsoleVerification || ""}
-            onChange={(e) => setSeo({ ...seo, searchConsoleVerification: e.target.value })}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-          />
-        </div>
-
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-2.5 text-sm font-bold text-white hover:bg-orange-600 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-full bg-orange-500 px-6 py-2 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-orange-400 disabled:opacity-60 cursor-pointer"
         >
-          <Save className="h-4 w-4" /> {saving ? "Saving..." : "Save SEO & Tracking"}
+          <Save className="h-4 w-4" /> {saving ? "Saving..." : "Save Changes"}
         </button>
-      </form>
+      </div>
+
+      <AdminCard title="Auto-Generated SEO Files" subtitle="Updated dynamically from MongoDB content.">
+        <div className="flex flex-wrap gap-3">
+          {[
+            { label: "sitemap.xml", href: "/sitemap.xml" },
+            { label: "robots.txt", href: "/robots.txt" },
+          ].map((f) => (
+            <a
+              key={f.href}
+              href={f.href}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#2A2D3A] bg-[#0B0C10] px-4 py-2 text-xs font-bold text-orange-400 hover:border-orange-500/60"
+            >
+              {f.label} <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          ))}
+        </div>
+      </AdminCard>
+
+      <AdminCard title="Default SEO Metadata" subtitle="Fallback title, description, and crawler rules.">
+        <div>
+          <label className={darkLabelCls}>Default SEO Title</label>
+          <input
+            type="text"
+            value={seo.defaultTitle || ""}
+            onChange={(e) => setSeo({ ...seo, defaultTitle: e.target.value })}
+            className={darkInputCls}
+          />
+        </div>
+        <div>
+          <label className={darkLabelCls}>Default Meta Description</label>
+          <textarea
+            rows={3}
+            value={seo.defaultDescription || ""}
+            onChange={(e) => setSeo({ ...seo, defaultDescription: e.target.value })}
+            className={darkInputCls}
+          />
+        </div>
+        <div>
+          <label className={darkLabelCls}>Robots.txt</label>
+          <textarea
+            rows={4}
+            value={seo.robotsTxt || ""}
+            onChange={(e) => setSeo({ ...seo, robotsTxt: e.target.value })}
+            className={`${darkInputCls} font-mono text-xs`}
+          />
+        </div>
+      </AdminCard>
+
+      <AdminCard title="Analytics & Ad Pixels" subtitle="Enabled automatically only when a valid ID is saved.">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className={darkLabelCls}>GA4 Measurement ID</label>
+            <input
+              type="text"
+              placeholder="G-XXXXXXXXXX"
+              value={integrations.ga4MeasurementId || ""}
+              onChange={(e) => setIntegrations({ ...integrations, ga4MeasurementId: e.target.value })}
+              className={darkInputCls}
+            />
+          </div>
+          <div>
+            <label className={darkLabelCls}>GTM Container ID</label>
+            <input
+              type="text"
+              placeholder="GTM-XXXXXXX"
+              value={integrations.gtmContainerId || ""}
+              onChange={(e) => setIntegrations({ ...integrations, gtmContainerId: e.target.value })}
+              className={darkInputCls}
+            />
+          </div>
+          <div>
+            <label className={darkLabelCls}>Meta Pixel ID</label>
+            <input
+              type="text"
+              value={integrations.metaPixelId || ""}
+              onChange={(e) => setIntegrations({ ...integrations, metaPixelId: e.target.value })}
+              className={darkInputCls}
+            />
+          </div>
+          <div>
+            <label className={darkLabelCls}>Google Ads ID</label>
+            <input
+              type="text"
+              placeholder="AW-XXXXXXXXX"
+              value={integrations.googleAdsId || ""}
+              onChange={(e) => setIntegrations({ ...integrations, googleAdsId: e.target.value })}
+              className={darkInputCls}
+            />
+          </div>
+        </div>
+        <div>
+          <label className={darkLabelCls}>Google Search Console Verification Code</label>
+          <input
+            type="text"
+            value={seo.searchConsoleVerification || ""}
+            onChange={(e) => setSeo({ ...seo, searchConsoleVerification: e.target.value })}
+            className={darkInputCls}
+          />
+        </div>
+      </AdminCard>
 
       <ToastContainer
         toasts={toasts}
         onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
       />
-    </div>
+    </form>
   );
 }

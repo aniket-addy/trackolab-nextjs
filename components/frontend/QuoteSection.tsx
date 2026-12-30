@@ -6,9 +6,13 @@ import { api } from "@/client/api";
 import { captureUtmData, persistUtmData } from "@/client/lib/utm";
 
 export function QuoteSection({
+  title = "Ready to Scale Your Digital Presence?",
+  subtitle = "Whether you have a question, feedback, or a new project idea, our team is ready to help.",
   office = "Bengaluru, Karnataka, India",
   email = "hello@trackolab.com",
 }: {
+  title?: string;
+  subtitle?: string;
   office?: string;
   email?: string;
 }) {
@@ -74,10 +78,10 @@ export function QuoteSection({
           {/* Left Column */}
           <div className="lg:col-span-5">
             <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[42px] leading-[1.1]">
-              Ready to Scale Your Digital Presence?
+              {title}
             </h2>
             <p className="mt-4 max-w-md text-sm sm:text-base leading-relaxed text-slate-300">
-              Whether you have a question, feedback, or a new project idea, our team is ready to help.
+              {subtitle}
             </p>
 
             <div className="mt-8 space-y-4">

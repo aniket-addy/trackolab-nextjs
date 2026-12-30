@@ -4,6 +4,7 @@ import { requireAuth } from "@/server/auth/permissions";
 import { logActivity } from "@/server/services/audit";
 import { escapeRegex } from "@/server/security/crypto";
 import { RESOURCE_MAP } from "@/server/api/resources";
+import { invalidatePublicCache } from "@/server/queries/publicData";
 
 export async function GET(
   req: Request,
@@ -77,6 +78,7 @@ export async function POST(
         body,
         { upsert: true, new: true }
       );
+      invalidatePublicCache();
       await logActivity({
         session: auth.session,
         action: "UPSERT_MENU",
@@ -87,6 +89,7 @@ export async function POST(
     }
 
     const created = await cfg.model.create(body);
+    invalidatePublicCache();
     await logActivity({
       session: auth.session,
       action: "CREATE",

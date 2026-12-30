@@ -48,9 +48,9 @@ const ServiceSchema = new Schema(
     slug: { type: String, required: true, unique: true, lowercase: true, index: true },
     category: {
       type: String,
-      enum: ["Website & Software Development", "Digital Marketing & Advertising", "Automation & AI"],
       default: "Website & Software Development",
     },
+    theme: { type: String, default: "default" },
     shortDescription: { type: String, default: "" },
     description: { type: String, default: "" },
     image: { type: String, default: "" },

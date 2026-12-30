@@ -95,7 +95,15 @@ function DropToggleBar({
   );
 }
 
-export function PricingSection({ products }: { products: any[] }) {
+export function PricingSection({
+  products,
+  title = "Simple, Transparent Pricing",
+  subtitle = "Choose your product and switch between monthly or yearly billing.",
+}: {
+  products: any[];
+  title?: string;
+  subtitle?: string;
+}) {
   const validProducts = (products || []).filter(
     (p) => Array.isArray(p.pricingPlans) && p.pricingPlans.length > 0
   );
@@ -121,10 +129,10 @@ export function PricingSection({ products }: { products: any[] }) {
     <div className="pt-2">
       <div className="mx-auto max-w-2xl text-center">
         <h3 className="text-3xl font-extrabold tracking-tight text-slate-950">
-          Simple, Transparent Pricing
+          {title}
         </h3>
         <p className="mt-2 text-sm text-slate-600">
-          Choose your product and switch between monthly or yearly billing.
+          {subtitle}
         </p>
 
         {/* Liquid Drop Toggle Bars */}

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   LayoutDashboard,
   Globe,
@@ -33,6 +33,10 @@ import {
   Search,
   Navigation,
   Tags,
+  Moon,
+  Sun,
+  Award,
+  CreditCard as PricingIcon,
 } from "lucide-react";
 import { api } from "@/client/api";
 
@@ -48,7 +52,7 @@ const PRIMARY_NAV = [
   { label: "Email", href: "/admin/email", icon: Mail },
   { label: "Media", href: "/admin/media", icon: FolderOpen },
   { label: "SEO", href: "/admin/seo", icon: Search },
-  { label: "Header & Footer", href: "/admin/header-footer", icon: Navigation },
+  { label: "Footer & Nav", href: "/admin/header-footer", icon: Navigation },
   { label: "Users & Roles", href: "/admin/users", icon: Shield },
   { label: "Activity Logs", href: "/admin/logs", icon: History },
   { label: "Backups", href: "/admin/backups", icon: DatabaseBackup },
@@ -56,16 +60,17 @@ const PRIMARY_NAV = [
 ];
 
 const HOME_SUB_NAV = [
-  { label: "Sections Control", href: "/admin/page-builder", icon: Blocks },
-  { label: "Hero Banner", href: "/admin/banners", icon: ImageIcon },
-  { label: "All Pages", href: "/admin/pages", icon: FileText },
-  { label: "Products", href: "/admin/products", icon: Package },
-  { label: "Services", href: "/admin/services", icon: Wrench },
-  { label: "Industries", href: "/admin/industries", icon: Building2 },
-  { label: "Portfolio", href: "/admin/portfolio", icon: Briefcase },
-  { label: "Categories", href: "/admin/categories", icon: Tags },
-  { label: "Testimonials", href: "/admin/testimonials", icon: Quote },
-  { label: "FAQs", href: "/admin/faqs", icon: HelpCircle },
+  { label: "Sections Control", href: "/admin/page-builder", section: "", icon: Blocks },
+  { label: "Hero Banner", href: "/admin/banners", section: "hero", icon: ImageIcon },
+  { label: "About Trackolab", href: "/admin/page-builder?section=intro", section: "intro", icon: FileText },
+  { label: "Trusted Customers", href: "/admin/page-builder?section=trusted", section: "trusted", icon: Award },
+  { label: "Products (CRM/HRMS)", href: "/admin/page-builder?section=products", section: "products", icon: Package },
+  { label: "Services", href: "/admin/page-builder?section=services", section: "services", icon: Wrench },
+  { label: "Why Choose", href: "/admin/page-builder?section=why_choose", section: "why_choose", icon: Briefcase },
+  { label: "CTA Banner", href: "/admin/page-builder?section=cta", section: "cta", icon: Building2 },
+  { label: "Pricing", href: "/admin/page-builder?section=pricing", section: "pricing", icon: PricingIcon },
+  { label: "Testimonials", href: "/admin/page-builder?section=testimonials", section: "testimonials", icon: Quote },
+  { label: "Quote Form", href: "/admin/page-builder?section=faq", section: "faq", icon: HelpCircle },
 ];
 
 const PAGE_TITLES: Record<string, string> = {
@@ -75,25 +80,82 @@ const PAGE_TITLES: Record<string, string> = {
   "/admin/pages": "Home — All Pages",
   "/admin/products": "Products — CRM & HRMS",
   "/admin/services": "Services — Management",
-  "/admin/industries": "Industries — Verticals",
-  "/admin/portfolio": "Portfolio & Case Studies",
+  "/admin/industries": "Home — Industries",
+  "/admin/portfolio": "Home — Portfolio & Case Studies",
   "/admin/blog": "Blog — Articles CMS",
   "/admin/categories": "Blog — Categories & Tags",
-  "/admin/testimonials": "Testimonials",
-  "/admin/faqs": "FAQs Management",
-  "/admin/leads": "Leads CRM",
-  "/admin/forms": "Form Builder",
-  "/admin/payments": "Payments & Gateways",
-  "/admin/email": "Email & SMTP Settings",
+  "/admin/testimonials": "Home — Testimonials",
+  "/admin/faqs": "Home — FAQs",
+  "/admin/leads": "Leads — CRM",
+  "/admin/forms": "Forms — Builder",
+  "/admin/payments": "Payments — Gateways & History",
+  "/admin/email": "Settings — Email & SMTP",
   "/admin/media": "Media Library",
-  "/admin/seo": "SEO & Tracking",
-  "/admin/header-footer": "Header & Footer Menus",
+  "/admin/seo": "Settings — SEO & Tracking",
+  "/admin/header-footer": "Footer & Navigation Menus",
   "/admin/users": "Users & Roles (RBAC)",
   "/admin/logs": "Activity & Audit Logs",
   "/admin/backups": "Backup & Restore",
-  "/admin/settings": "General & Theme Settings",
+  "/admin/settings": "Settings — General & Theme",
   "/admin/analytics": "Analytics Overview",
 };
+
+function HomeSubSidebarLinks({
+  dark,
+  pathname,
+  mobile = false,
+}: {
+  dark: boolean;
+  pathname: string;
+  mobile?: boolean;
+}) {
+  const searchParams = useSearchParams();
+  const activeSection = searchParams.get("section") || "";
+
+  return (
+    <>
+      {HOME_SUB_NAV.map((sub) => {
+        const active =
+          sub.href === "/admin/banners"
+            ? pathname === "/admin/banners"
+            : pathname === "/admin/page-builder" && activeSection === sub.section;
+
+        if (mobile) {
+          return (
+            <Link
+              key={sub.href}
+              href={sub.href}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
+                active
+                  ? "border-orange-500 bg-orange-500 text-white"
+                  : "border-[#2A2D3A] bg-[#13141B] text-slate-300"
+              }`}
+            >
+              {sub.label}
+            </Link>
+          );
+        }
+
+        return (
+          <Link
+            key={sub.href}
+            href={sub.href}
+            className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition border ${
+              active
+                ? "border-orange-500/60 bg-orange-500/10 text-orange-400"
+                : dark
+                ? "border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-white"
+                : "border-transparent text-slate-600 hover:bg-white hover:text-slate-900"
+            }`}
+          >
+            <sub.icon className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{sub.label}</span>
+          </Link>
+        );
+      })}
+    </>
+  );
+}
 
 export function AdminShell({
   user,
@@ -105,6 +167,20 @@ export function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [dark, setDark] = useState(true);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("trackolab_admin_theme");
+    if (saved === "light") setDark(false);
+  }, []);
+
+  function toggleTheme() {
+    setDark((prev) => {
+      const next = !prev;
+      localStorage.setItem("trackolab_admin_theme", next ? "dark" : "light");
+      return next;
+    });
+  }
 
   const showHomeSub = [
     "/admin/page-builder",
@@ -112,6 +188,7 @@ export function AdminShell({
     "/admin/pages",
     "/admin/industries",
     "/admin/portfolio",
+    "/admin/categories",
     "/admin/testimonials",
     "/admin/faqs",
   ].includes(pathname);
@@ -125,19 +202,23 @@ export function AdminShell({
   }
 
   const primarySidebar = (
-    <div className="flex h-full flex-col bg-[#0B0B0F] border-r border-[#1F212B] text-slate-300">
+    <div
+      className={`flex h-full flex-col border-r ${
+        dark ? "bg-[#0B0B0F] border-[#1F212B] text-slate-300" : "bg-white border-slate-200 text-slate-700"
+      }`}
+    >
       {/* Brand */}
-      <div className="flex h-16 items-center justify-between px-4 border-b border-[#1F212B]">
-        <Link href="/admin" className="flex items-center gap-2.5 overflow-hidden">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-500 text-white font-black text-sm shadow-sm">
-            T
-          </div>
-          <div className="leading-tight">
-            <div className="text-sm font-extrabold tracking-wide text-white">TRACKOLAB</div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.18em] text-orange-400">
-              Admin CMS
-            </div>
-          </div>
+      <div
+        className={`flex h-16 items-center justify-between px-4 border-b ${
+          dark ? "border-[#1F212B]" : "border-slate-200"
+        }`}
+      >
+        <Link href="/admin" className="inline-flex items-center rounded-lg bg-white/95 px-2.5 py-1">
+          <img
+            src="/images/trackolab-logo.png"
+            alt="Trackolab"
+            className="h-6 w-auto object-contain"
+          />
         </Link>
         <button
           type="button"
@@ -166,10 +247,12 @@ export function AdminShell({
                 key={item.label}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-semibold transition ${
+                className={`flex items-center justify-between rounded-xl px-3 py-2 text-[13px] font-semibold transition ${
                   isActive
                     ? "bg-orange-500 text-white shadow-lg shadow-orange-500/20"
-                    : "text-slate-400 hover:bg-white/[0.05] hover:text-white"
+                    : dark
+                    ? "text-slate-400 hover:bg-white/[0.05] hover:text-white"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
                 <span className="flex items-center gap-2.5 truncate">
@@ -184,11 +267,13 @@ export function AdminShell({
       </nav>
 
       {/* Footer Actions */}
-      <div className="border-t border-[#1F212B] p-3 space-y-1.5">
+      <div className={`border-t p-3 space-y-1.5 ${dark ? "border-[#1F212B]" : "border-slate-200"}`}>
         <Link
           href="/"
           target="_blank"
-          className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-white/[0.05] hover:text-white transition"
+          className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition ${
+            dark ? "text-slate-300 hover:bg-white/[0.05] hover:text-white" : "text-slate-700 hover:bg-slate-100"
+          }`}
         >
           <span>View Website</span>
           <ExternalLink className="h-3.5 w-3.5 text-slate-500" />
@@ -206,15 +291,25 @@ export function AdminShell({
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#09090D] text-slate-100">
+    <div
+      className={`flex h-screen overflow-hidden ${
+        dark ? "bg-[#09090D] text-slate-100" : "bg-slate-100 text-slate-900"
+      }`}
+    >
       {/* Desktop Primary Sidebar */}
       <aside className="hidden lg:block w-56 shrink-0">{primarySidebar}</aside>
 
-      {/* Secondary Sub-Sidebar (Shown on Home / CMS routes like the reference UI) */}
+      {/* Desktop Secondary Sub-Sidebar */}
       {showHomeSub && (
-        <aside className="hidden md:flex w-52 shrink-0 flex-col bg-[#0F1016] border-r border-[#1F212B] px-3 py-4">
+        <aside
+          className={`hidden md:flex w-52 shrink-0 flex-col border-r px-3 py-4 ${
+            dark ? "bg-[#0F1016] border-[#1F212B]" : "bg-slate-50 border-slate-200"
+          }`}
+        >
           <div className="flex items-center justify-between px-2 mb-4">
-            <span className="text-sm font-bold text-white">Home Page</span>
+            <span className={`text-sm font-bold ${dark ? "text-white" : "text-slate-900"}`}>
+              Home Page
+            </span>
             <Link
               href="/"
               target="_blank"
@@ -224,23 +319,9 @@ export function AdminShell({
             </Link>
           </div>
           <nav className="space-y-1 overflow-y-auto">
-            {HOME_SUB_NAV.map((sub) => {
-              const active = pathname === sub.href;
-              return (
-                <Link
-                  key={sub.href}
-                  href={sub.href}
-                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition border ${
-                    active
-                      ? "border-orange-500/60 bg-orange-500/10 text-orange-400"
-                      : "border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-white"
-                  }`}
-                >
-                  <sub.icon className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{sub.label}</span>
-                </Link>
-              );
-            })}
+            <Suspense fallback={null}>
+              <HomeSubSidebarLinks dark={dark} pathname={pathname} />
+            </Suspense>
           </nav>
         </aside>
       )}
@@ -253,25 +334,48 @@ export function AdminShell({
         </div>
       )}
 
-      {/* Main Content Area */}
+      {/* Main Content */}
       <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
         {/* Top Header */}
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-[#1F212B] bg-[#0B0B0F] px-4 sm:px-6">
+        <header
+          className={`flex h-16 shrink-0 items-center justify-between border-b px-4 sm:px-6 ${
+            dark ? "border-[#1F212B] bg-[#0B0B0F]" : "border-slate-200 bg-white"
+          }`}
+        >
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden rounded-lg p-1.5 text-slate-400 hover:bg-white/[0.06] hover:text-white"
+              className="lg:hidden rounded-lg p-1.5 text-slate-400 hover:bg-white/[0.06]"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <h1 className="truncate text-sm sm:text-base font-extrabold text-white tracking-tight">
+            <h1 className={`truncate text-sm sm:text-base font-extrabold tracking-tight ${dark ? "text-white" : "text-slate-900"}`}>
               {pageTitle}
             </h1>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#262834] bg-[#13141B] px-3.5 py-1.5 text-xs font-medium text-slate-300">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle Dark / Light Mode"
+              title={dark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              className={`flex h-8 w-8 items-center justify-center rounded-full border transition cursor-pointer ${
+                dark
+                  ? "border-[#262834] bg-[#13141B] text-amber-300 hover:border-orange-500/50"
+                  : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+              }`}
+            >
+              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <div
+              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium ${
+                dark
+                  ? "border-[#262834] bg-[#13141B] text-slate-300"
+                  : "border-slate-200 bg-slate-50 text-slate-700"
+              }`}
+            >
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
               <span className="hidden sm:inline">{user.email}</span>
               <span className="sm:hidden">{user.name}</span>
@@ -279,8 +383,17 @@ export function AdminShell({
           </div>
         </header>
 
-        {/* Scrollable Workspace Canvas */}
-        <main className="flex-1 overflow-y-auto bg-[#09090D] p-4 sm:p-6 lg:p-8">
+        {/* Mobile horizontal sub-nav pill bar (matches aws next.js reference!) */}
+        {showHomeSub && (
+          <div className="md:hidden flex items-center gap-2 overflow-x-auto border-b border-[#1F212B] bg-[#0F1016] px-4 py-2.5 shrink-0">
+            <Suspense fallback={null}>
+              <HomeSubSidebarLinks dark={dark} pathname={pathname} mobile />
+            </Suspense>
+          </div>
+        )}
+
+        {/* Workspace Canvas */}
+        <main className={`flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 ${dark ? "bg-[#09090D]" : "bg-slate-100"}`}>
           <div className="mx-auto max-w-6xl">{children}</div>
         </main>
       </div>

@@ -1,9 +1,10 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
+import { Calendar, Clock, User } from "lucide-react";
 import { getBlogPostBySlug } from "@/server/queries/publicData";
 import { formatDate } from "@/client/lib/utils";
+import { BackButton } from "@/components/frontend/BackButton";
 
 export const dynamic = "force-dynamic";
 
@@ -63,7 +64,7 @@ export default async function BlogDetailPage({
   };
 
   return (
-    <article className="bg-white py-14 sm:py-10 sm:py-12">
+    <article className="bg-white py-8 sm:py-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
@@ -74,12 +75,7 @@ export default async function BlogDetailPage({
       />
 
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/blog"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-orange-600"
-        >
-          <ArrowLeft className="h-4 w-4" /> Back to Blog
-        </Link>
+        <BackButton fallbackHref="/blog" label="Back" />
 
         <header className="mt-6">
           <span className="inline-block rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-600">

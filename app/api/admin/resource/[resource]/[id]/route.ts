@@ -3,6 +3,7 @@ import { connectDB } from "@/server/db/connect";
 import { requireAuth } from "@/server/auth/permissions";
 import { logActivity } from "@/server/services/audit";
 import { RESOURCE_MAP } from "@/server/api/resources";
+import { invalidatePublicCache } from "@/server/queries/publicData";
 
 export async function GET(
   _req: Request,
@@ -41,6 +42,7 @@ export async function PUT(
     await connectDB();
     const updated = await cfg.model.findByIdAndUpdate(id, body, { new: true, runValidators: true });
     if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    invalidatePublicCache();
     await logActivity({
       session: auth.session,
       action: "UPDATE",
@@ -69,6 +71,7 @@ export async function DELETE(
     await connectDB();
     const deleted = await cfg.model.findByIdAndDelete(id);
     if (!deleted) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    invalidatePublicCache();
     await logActivity({
       session: auth.session,
       action: "DELETE",

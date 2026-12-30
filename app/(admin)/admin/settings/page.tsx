@@ -4,6 +4,13 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Save } from "lucide-react";
 import { api } from "@/client/api";
 import { ToastContainer, ToastMessage } from "@/components/ui/Toast";
+import {
+  AdminCard,
+  ImageUploadInput,
+  SectionBgPicker,
+  darkInputCls,
+  darkLabelCls,
+} from "@/components/admin/AdminUI";
 
 export default function GlobalSettingsPage() {
   const [settings, setSettings] = useState<any>({
@@ -40,123 +47,158 @@ export default function GlobalSettingsPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">General & Theme Settings</h1>
-        <p className="text-sm text-slate-500">Control branding, contact details, colors, and header/footer CTAs.</p>
-      </div>
-
-      <form onSubmit={handleSave} className="space-y-6">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
-          <h2 className="text-base font-bold text-slate-900">Company Information</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <input
-              type="text"
-              placeholder="Company Name"
-              value={settings.general?.companyName || ""}
-              onChange={(e) => setSettings({ ...settings, general: { ...settings.general, companyName: e.target.value } })}
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Logo URL"
-              value={settings.general?.logo || ""}
-              onChange={(e) => setSettings({ ...settings, general: { ...settings.general, logo: e.target.value } })}
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Phone Number"
-              value={settings.general?.phone || ""}
-              onChange={(e) => setSettings({ ...settings, general: { ...settings.general, phone: e.target.value } })}
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <input
-              type="email"
-              placeholder="Contact Email"
-              value={settings.general?.email || ""}
-              onChange={(e) => setSettings({ ...settings, general: { ...settings.general, email: e.target.value } })}
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-          </div>
-          <input
-            type="text"
-            placeholder="Office Address"
-            value={settings.general?.address || ""}
-            onChange={(e) => setSettings({ ...settings, general: { ...settings.general, address: e.target.value } })}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-          />
+    <form onSubmit={handleSave} className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-extrabold text-white">General & Branding Settings</h2>
+          <p className="text-xs text-slate-400">
+            Update logo, contact details, theme colors, and header CTA buttons.
+          </p>
         </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
-          <h2 className="text-base font-bold text-slate-900">Brand Theme Colors</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {[
-              { key: "primaryColor", label: "Primary", fallback: "#F97316" },
-              { key: "secondaryColor", label: "Secondary", fallback: "#0F172A" },
-              { key: "accentColor", label: "Accent", fallback: "#EA580C" },
-              { key: "backgroundColor", label: "Background", fallback: "#FFFFFF" },
-            ].map((c) => (
-              <div key={c.key}>
-                <label className="text-xs font-bold uppercase text-slate-500">{c.label}</label>
-                <input
-                  type="color"
-                  value={settings.theme?.[c.key] || c.fallback}
-                  onChange={(e) => setSettings({ ...settings, theme: { ...settings.theme, [c.key]: e.target.value } })}
-                  className="mt-1 h-10 w-full rounded-lg border border-slate-300"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
-          <h2 className="text-base font-bold text-slate-900">Header CTA Buttons</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <input
-              type="text"
-              placeholder="Primary CTA Label (e.g. Get a Quote)"
-              value={settings.header?.primaryCtaLabel || ""}
-              onChange={(e) => setSettings({ ...settings, header: { ...settings.header, primaryCtaLabel: e.target.value } })}
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Primary CTA Link"
-              value={settings.header?.primaryCtaHref || ""}
-              onChange={(e) => setSettings({ ...settings, header: { ...settings.header, primaryCtaHref: e.target.value } })}
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Secondary CTA Label (e.g. Book a Demo)"
-              value={settings.header?.secondaryCtaLabel || ""}
-              onChange={(e) => setSettings({ ...settings, header: { ...settings.header, secondaryCtaLabel: e.target.value } })}
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Secondary CTA Link"
-              value={settings.header?.secondaryCtaHref || ""}
-              onChange={(e) => setSettings({ ...settings, header: { ...settings.header, secondaryCtaHref: e.target.value } })}
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-          </div>
-        </div>
-
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-2.5 text-sm font-bold text-white hover:bg-orange-600 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-full bg-orange-500 px-6 py-2 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-orange-400 disabled:opacity-60 cursor-pointer"
         >
-          <Save className="h-4 w-4" /> {saving ? "Saving..." : "Save Global Settings"}
+          <Save className="h-4 w-4" /> {saving ? "Saving..." : "Save Changes"}
         </button>
-      </form>
+      </div>
+
+      <AdminCard title="Branding & Contact Information" subtitle="Used across Header, Footer, and Contact forms.">
+        <ImageUploadInput
+          label="Site Logo"
+          value={settings.general?.logo}
+          folder="branding"
+          onChange={(url) =>
+            setSettings({ ...settings, general: { ...settings.general, logo: url } })
+          }
+        />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className={darkLabelCls}>Company Name</label>
+            <input
+              type="text"
+              value={settings.general?.companyName || ""}
+              onChange={(e) =>
+                setSettings({ ...settings, general: { ...settings.general, companyName: e.target.value } })
+              }
+              className={darkInputCls}
+            />
+          </div>
+          <div>
+            <label className={darkLabelCls}>Phone Number</label>
+            <input
+              type="text"
+              value={settings.general?.phone || ""}
+              onChange={(e) =>
+                setSettings({ ...settings, general: { ...settings.general, phone: e.target.value } })
+              }
+              className={darkInputCls}
+            />
+          </div>
+          <div>
+            <label className={darkLabelCls}>Contact Email</label>
+            <input
+              type="email"
+              value={settings.general?.email || ""}
+              onChange={(e) =>
+                setSettings({ ...settings, general: { ...settings.general, email: e.target.value } })
+              }
+              className={darkInputCls}
+            />
+          </div>
+          <div>
+            <label className={darkLabelCls}>Office Address</label>
+            <input
+              type="text"
+              value={settings.general?.address || ""}
+              onChange={(e) =>
+                setSettings({ ...settings, general: { ...settings.general, address: e.target.value } })
+              }
+              className={darkInputCls}
+            />
+          </div>
+        </div>
+      </AdminCard>
+
+      <AdminCard title="Theme Colors" subtitle="Global brand accents applied across the website.">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <SectionBgPicker
+            label="Primary Color"
+            value={settings.theme?.primaryColor}
+            onChange={(val) => setSettings({ ...settings, theme: { ...settings.theme, primaryColor: val } })}
+          />
+          <SectionBgPicker
+            label="Secondary Color"
+            value={settings.theme?.secondaryColor}
+            onChange={(val) => setSettings({ ...settings, theme: { ...settings.theme, secondaryColor: val } })}
+          />
+          <SectionBgPicker
+            label="Accent Color"
+            value={settings.theme?.accentColor}
+            onChange={(val) => setSettings({ ...settings, theme: { ...settings.theme, accentColor: val } })}
+          />
+          <SectionBgPicker
+            label="Background Color"
+            value={settings.theme?.backgroundColor}
+            onChange={(val) => setSettings({ ...settings, theme: { ...settings.theme, backgroundColor: val } })}
+          />
+        </div>
+      </AdminCard>
+
+      <AdminCard title="Header CTA Buttons" subtitle="Control the two action buttons on the right of your navbar.">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className={darkLabelCls}>Primary CTA Label</label>
+            <input
+              type="text"
+              value={settings.header?.primaryCtaLabel || ""}
+              onChange={(e) =>
+                setSettings({ ...settings, header: { ...settings.header, primaryCtaLabel: e.target.value } })
+              }
+              className={darkInputCls}
+            />
+          </div>
+          <div>
+            <label className={darkLabelCls}>Primary CTA Link</label>
+            <input
+              type="text"
+              value={settings.header?.primaryCtaHref || ""}
+              onChange={(e) =>
+                setSettings({ ...settings, header: { ...settings.header, primaryCtaHref: e.target.value } })
+              }
+              className={darkInputCls}
+            />
+          </div>
+          <div>
+            <label className={darkLabelCls}>Secondary CTA Label</label>
+            <input
+              type="text"
+              value={settings.header?.secondaryCtaLabel || ""}
+              onChange={(e) =>
+                setSettings({ ...settings, header: { ...settings.header, secondaryCtaLabel: e.target.value } })
+              }
+              className={darkInputCls}
+            />
+          </div>
+          <div>
+            <label className={darkLabelCls}>Secondary CTA Link</label>
+            <input
+              type="text"
+              value={settings.header?.secondaryCtaHref || ""}
+              onChange={(e) =>
+                setSettings({ ...settings, header: { ...settings.header, secondaryCtaHref: e.target.value } })
+              }
+              className={darkInputCls}
+            />
+          </div>
+        </div>
+      </AdminCard>
 
       <ToastContainer
         toasts={toasts}
         onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
       />
-    </div>
+    </form>
   );
 }

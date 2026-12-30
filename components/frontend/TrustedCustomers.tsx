@@ -27,8 +27,29 @@ const DEFAULT_CUSTOMERS = [
   { name: "VoltLabs", sector: "Startups", icon: Zap },
 ];
 
-export function TrustedCustomers({ title = "Our Trusted Customers" }: { title?: string }) {
-  const track = [...DEFAULT_CUSTOMERS, ...DEFAULT_CUSTOMERS];
+export interface TrustedCustomerItem {
+  name: string;
+  sector: string;
+  logo?: string;
+}
+
+export function TrustedCustomers({
+  title = "Our Trusted Customers",
+  customers,
+}: {
+  title?: string;
+  customers?: TrustedCustomerItem[];
+}) {
+  const list =
+    Array.isArray(customers) && customers.length > 0
+      ? customers.map((c, idx) => ({
+          name: c.name,
+          sector: c.sector,
+          logo: c.logo || "",
+          icon: DEFAULT_CUSTOMERS[idx % DEFAULT_CUSTOMERS.length].icon,
+        }))
+      : DEFAULT_CUSTOMERS.map((c) => ({ ...c, logo: "" }));
+  const track = [...list, ...list];
 
   return (
     <section className="relative overflow-hidden border-b border-slate-100 bg-white py-6 sm:py-7">
@@ -53,8 +74,16 @@ export function TrustedCustomers({ title = "Our Trusted Customers" }: { title?: 
                 key={`${c.name}-${idx}`}
                 className="group flex shrink-0 items-center gap-3 rounded-2xl border border-slate-200/70 bg-slate-50/50 px-5 py-3 transition hover:border-orange-300 hover:bg-white hover:shadow-sm"
               >
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white border border-slate-200/80 text-slate-400 transition group-hover:border-orange-200 group-hover:bg-orange-50 group-hover:text-orange-500">
-                  <Icon className="h-4 w-4" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white border border-slate-200/80 text-slate-400 transition group-hover:border-orange-200 group-hover:bg-orange-50 group-hover:text-orange-500">
+                  {c.logo ? (
+                    <img
+                      src={c.logo}
+                      alt={c.name}
+                      className="h-full w-full object-contain p-1"
+                    />
+                  ) : (
+                    <Icon className="h-4 w-4" />
+                  )}
                 </div>
                 <div className="text-left leading-tight">
                   <div className="text-sm font-extrabold tracking-tight text-slate-600 transition group-hover:text-slate-950">

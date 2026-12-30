@@ -197,6 +197,37 @@ export async function getProducts(slug?: string) {
   });
 }
 
+export async function getProductsPageData() {
+  return cachedQuery("products-page", async () => {
+    if (!isMongoConfigured()) {
+      return { page: null, hero: null, benefits: [], faqs: [], products: [] as any[] };
+    }
+    try {
+      await connectDB();
+      const [page, products] = await Promise.all([
+        Page.findOne({ slug: "products" }).lean(),
+        Product.find({ status: "published" }).sort({ order: 1, createdAt: 1 }).lean(),
+      ]);
+      const sections = page
+        ? await PageSection.find({ pageId: (page as any)._id }).sort({ order: 1 }).lean()
+        : [];
+      const hero = (sections as any[]).find((s) => s.type === "hero") || null;
+      const why = (sections as any[]).find((s) => s.type === "why_choose") || null;
+      const faq = (sections as any[]).find((s) => s.type === "faq") || null;
+      return {
+        page: page ? serialize(page) : null,
+        hero: hero ? serialize(hero) : null,
+        benefits: why ? serialize(why.cards || []) : [],
+        faqs: faq ? serialize(faq.cards || []) : [],
+        products: serialize(products),
+      };
+    } catch (err) {
+      console.error("getProductsPageData error:", err);
+      return { page: null, hero: null, benefits: [], faqs: [], products: [] as any[] };
+    }
+  });
+}
+
 export async function getServices(slug?: string) {
   return cachedQuery(`services:${slug || "all"}`, async () => {
     if (!isMongoConfigured()) return slug ? null : [];
